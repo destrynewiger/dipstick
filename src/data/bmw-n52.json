@@ -1,0 +1,199 @@
+{
+  "id": "bmw-n52",
+  "name": "BMW 3.0 inline six, N52 and N51",
+  "applies": {
+    "make": "^bmw$",
+    "model": "^(128i|325x?i|328x?i|330x?i|525x?i|528x?i|530x?i)\\b",
+    "years": [
+      2006,
+      2011
+    ],
+    "notEngine": "n54|n55|n20|m5[0-9]|turbo"
+  },
+  "jobs": [
+    {
+      "id": "water-pump",
+      "name": "Electric water pump",
+      "system": "Cooling",
+      "price": {
+        "low": 1063,
+        "high": 1392,
+        "hours": 3.5,
+        "laborShare": 0.33,
+        "sources": [
+          "rp-pump"
+        ]
+      },
+      "match": [
+        "water pump",
+        "coolant pump"
+      ],
+      "life": {
+        "basis": "published",
+        "sources": [
+          "bavauto",
+          "bmwguide-pump"
+        ],
+        "miles": [
+          60000,
+          120000
+        ]
+      },
+      "pos": [
+        120,
+        265
+      ],
+      "severity": "engine",
+      "ifIgnored": "The electric pump stops without warning. The engine overheats and goes into limp mode.",
+      "check": "Have the BMW codes 2E81 to 2E85 read at each service after 60,000 miles."
+    },
+    {
+      "id": "valve-cover-gasket",
+      "name": "Valve cover gasket",
+      "system": "Engine",
+      "price": {
+        "low": 666,
+        "high": 955,
+        "hours": 5.0,
+        "laborShare": 0.85,
+        "sources": [
+          "rp-valve-cover"
+        ]
+      },
+      "match": [
+        "valve cover",
+        "rocker cover"
+      ],
+      "life": {
+        "basis": "published",
+        "sources": [
+          "bavauto",
+          "bmwguide-oil"
+        ],
+        "miles": [
+          70000,
+          120000
+        ]
+      },
+      "pos": [
+        285,
+        265
+      ],
+      "severity": "nuisance",
+      "ifIgnored": "Oil drips on the exhaust manifold and pools around the spark plugs.",
+      "check": "Burning-oil smell through the vents when you stop."
+    },
+    {
+      "id": "oil-filter-housing-gasket",
+      "name": "Oil filter housing gasket",
+      "system": "Engine",
+      "price": {
+        "low": 400,
+        "high": 700,
+        "hours": 2.5,
+        "laborShare": 0.8,
+        "sources": [
+          "bmwguide-oil"
+        ]
+      },
+      "match": [
+        "oil filter housing",
+        "\\bofhg\\b",
+        "oil filter (adapter|stand)"
+      ],
+      "life": {
+        "basis": "published",
+        "sources": [
+          "bavauto",
+          "bmwguide-oil"
+        ],
+        "miles": [
+          60000,
+          120000
+        ]
+      },
+      "pos": [195, 360],
+      "severity": "engine",
+      "ifIgnored": "Oil runs onto the serpentine belt. A shredded belt can be pulled into the engine.",
+      "check": "Look for oil down the front of the engine, below the filter housing."
+    },
+    {
+      "id": "coolant-flange",
+      "name": "Coolant outlet flange and hose",
+      "system": "Cooling",
+      "price": {
+        "low": 408,
+        "high": 499,
+        "hours": 1.2,
+        "laborShare": 0.38,
+        "sources": [
+          "rp-hose",
+          "fcp-hose",
+          "bimmerworld"
+        ],
+        "note": "Priced from the radiator hose job on the same car. The flange comes with hose 11537545890, or alone as an aluminum part for about $25."
+      },
+      "match": [
+        "coolant (hose )?(outlet )?(flange|elbow|connector|outlet|neck|stub)",
+        "hose.{0,40}(cylinder )?head\\b(?! ?(light|unit))",
+        "mickey mouse",
+        "thermostat hose",
+        "coolant outlet",
+        "11537545890"
+      ],
+      "pos": [
+        205,
+        215
+      ],
+      "severity": "engine",
+      "ifIgnored": "The plastic neck shears off at the hose barb and the coolant is lost at once.",
+      "check": "Look for brown, brittle plastic or crusted coolant where the hose meets the head. Do not flex it hot.",
+      "knownFault": {
+        "text": "A documented weak point on this engine. No source gives a mileage, so it is not forecast.",
+        "sources": [
+          "ecs",
+          "bimmerworld"
+        ]
+      },
+      "beats": [
+        "coolant-hoses",
+        "thermostat"
+      ]
+    },
+    {
+      "id": "battery",
+      "name": "Battery",
+      "system": "Electrical",
+      "price": {
+        "low": 201,
+        "high": 405,
+        "hours": 1.0,
+        "laborShare": 0.39,
+        "sources": [
+          "ari"
+        ]
+      },
+      "match": [
+        "\\bbatter(y|ies)\\b(?! (cable|terminal))"
+      ],
+      "life": {
+        "basis": "published",
+        "sources": [
+          "champion",
+          "topspeed"
+        ],
+        "years": [
+          3,
+          5
+        ]
+      },
+      "pos": [
+        800,
+        335
+      ],
+      "severity": "strands",
+      "ifIgnored": "The car stops starting, often on a cold morning.",
+      "check": "Ask for a free load test at a parts store. Slow cranking is the early sign."
+    }
+  ]
+}
