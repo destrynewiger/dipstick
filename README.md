@@ -24,9 +24,9 @@ npm run new-car
 - The scanner shows P0420. What should I check first?
 - What is due next on my car?
 
-To use the screens, run `npm run dev` and open the address it prints. On your computer the app reads and saves `my-car/garage.json`.
+To use the screens, run `npm run dev` and open the address it prints. A new car file has no year, make or model yet, so the app shows Set up your car. Fill in the History form, or ask Claude to fill it in. Saving writes `my-car/garage.json`.
 
-Put the owner's manual PDF in `my-car/manual`, then run `npm run manual`. That turns the PDF into page files Claude can search. Do not share or commit the manual. Manuals are copyrighted.
+Put the owner's manual PDF in `my-car/manual`, then run `npm run manual`. That turns the PDF into page files Claude can search. Do not share or commit the manual. Manuals are copyrighted. If the PDF is a scan with no readable text, the command warns you and Claude should say the manual could not be read.
 
 `npm run check-car` tells you if `my-car/garage.json` is incomplete.
 
@@ -34,7 +34,7 @@ Put the owner's manual PDF in `my-car/manual`, then run `npm run manual`. That t
 
 `my-car/` holds the car file, the manual, invoices, photos, quotes and notes. Git ignores that folder. The app does not upload it.
 
-When you ask Claude about those files, Claude reads that content in order to answer. The manual, the history and general knowledge are separate sources. If the manual or the history does not cover a question, the answer should say so.
+When you ask Claude about those files, Claude reads that content in order to answer. The manual, the history and general knowledge are separate sources. If a scanned manual could not be read, the answer should say that. If a readable manual or the history does not cover a question, the answer should say so.
 
 A hosted copy of the app has no access to `my-car/`. It keeps the car in the browser only.
 

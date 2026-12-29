@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { explainCode, findCodes } from '../src/lib/codes'
 import { baseJobs, codes, jobsFor, packFor, packs, sources, upsells } from '../src/lib/data'
-import { curveFor, forecast, hazard, odometer, openFaults, survival } from '../src/lib/forecast'
+import { curveFor, expectedCost, forecast, hazard, odometer, openFaults, survival } from '../src/lib/forecast'
 import { importText } from '../src/lib/importRecords'
 import { matchJobs } from '../src/lib/match'
 import { checkQuote, parseQuote } from '../src/lib/quote'
 import { sampleGarage, sampleQuote } from '../src/lib/sample'
-import { readGarage } from '../src/lib/store'
+import { needsSetup, readGarage } from '../src/lib/store'
+import { miles, usd } from '../src/ui/bits'
 import type { Garage, Life } from '../src/lib/types'
+import blankCar from '../car-template/garage.json'
 
 const TODAY = '2026-12-29'
 const bmw = sampleGarage.vehicle
@@ -226,6 +228,24 @@ describe('quotes', () => {
   })
   it('explains a claim that has no price yet', () => {
     expect(check('You need a new alternator').items[0]).toMatchObject({ jobs: ['alternator'], verdict: 'no-price' })
+  })
+})
+
+describe('a blank car file', () => {
+  it('needs setup and does not produce a NaN forecast', () => {
+    const blank = readGarage(JSON.stringify(blankCar))!
+    expect(needsSetup(blank)).toBe(true)
+    expect(needsSetup(sampleGarage)).toBe(false)
+    const result = forecast(blank, TODAY)
+    expect(Number.isFinite(result.odo.miles)).toBe(true)
+    expect(Number.isFinite(expectedCost(result.outlooks, 12))).toBe(true)
+  })
+})
+
+describe('display numbers', () => {
+  it('never prints NaN', () => {
+    expect(usd(Number.NaN)).not.toMatch(/NaN/)
+    expect(miles(Number.NaN)).not.toMatch(/NaN/)
   })
 })
 

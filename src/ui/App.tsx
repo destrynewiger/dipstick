@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { todayIso } from '../lib/dates'
 import { holdLocalCar, keepUnsaved, localCarHeld, readLocalCar, saveLocalCar } from '../lib/localCar'
-import { loadGarage, readGarage, saveGarage } from '../lib/store'
+import { loadGarage, needsSetup, readGarage, saveGarage } from '../lib/store'
 import type { Garage } from '../lib/types'
 import { CodesPage } from './Codes'
 import { ForecastPage } from './Forecast'
@@ -167,7 +167,17 @@ export function App() {
         </p>
       )}
       <main id="main" tabIndex={-1} className="container">
-        {renderPage(route.page, { garage, today, update, params: route.params, setParam })}
+        {needsSetup(garage) && route.page !== 'history' ? (
+          <div className="intro">
+            <h1>Set up your car</h1>
+            <p className="lead">The car file has no year, make or model yet. Fill them in on the History page. Claude can fill them in for you.</p>
+            <p>
+              <a href={href('history')}>Open the car form</a>
+            </p>
+          </div>
+        ) : (
+          renderPage(route.page, { garage, today, update, params: route.params, setParam })
+        )}
       </main>
       <div className="toast-area" role="status">
         {notice && (

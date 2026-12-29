@@ -25,6 +25,12 @@ function isRecord(r: unknown): r is CarRecord {
   )
 }
 
+/** A saved car still needs a year, make and model before the forecast can run. */
+export function needsSetup(g: Garage): boolean {
+  const v = g.vehicle
+  return !g.sample && (v.year < 1950 || !v.make.trim() || !v.model.trim())
+}
+
 export function readGarage(json: string): Garage | undefined {
   try {
     const g: unknown = JSON.parse(json)

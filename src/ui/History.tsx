@@ -7,25 +7,31 @@ import { importText, newId, recordKey, type ImportResult } from '../lib/importRe
 import { matchJobs } from '../lib/match'
 import { decodeVin, findRecalls, type Recall } from '../lib/nhtsa'
 import { sampleGarage } from '../lib/sample'
-import { readGarage } from '../lib/store'
+import { needsSetup, readGarage } from '../lib/store'
 import type { CarRecord, Garage, RecordKind, Vehicle } from '../lib/types'
 import type { PageProps } from './App'
 import { FileRead, miles, usd } from './bits'
 
 const KINDS: Record<RecordKind, string> = { service: 'Work done', fault: 'Problem', accident: 'Accident', odometer: 'Odometer' }
 
-function CarForm({ garage, today, update }: PageProps) {
+function fieldsFrom(garage: Garage) {
   const v = garage.vehicle
   const blank = garage.sample
-  const [f, setF] = useState({
+  return {
     vin: blank ? '' : v.vin,
-    year: blank ? '' : String(v.year),
+    year: blank || v.year < 1950 ? '' : String(v.year),
     make: blank ? '' : v.make,
     model: blank ? '' : v.model,
     engine: blank ? '' : v.engine,
     miles: blank ? '' : String(v.miles),
     perYear: blank || !v.milesPerYear ? '' : String(v.milesPerYear),
-  })
+  }
+}
+
+export function CarForm({ garage, today, update }: PageProps) {
+  const v = garage.vehicle
+  const blank = garage.sample
+  const [f, setF] = useState(() => fieldsFrom(garage))
   const [vinState, setVinState] = useState('')
   const dirty = useRef(false)
   const set = (key: keyof typeof f) => (e: { target: { value: string } }) => {
@@ -35,16 +41,9 @@ function CarForm({ garage, today, update }: PageProps) {
   }
   useEffect(() => {
     if (dirty.current || garage.sample) return
-    setF({
-      vin: v.vin,
-      year: String(v.year),
-      make: v.make,
-      model: v.model,
-      engine: v.engine,
-      miles: String(v.miles),
-      perYear: v.milesPerYear ? String(v.milesPerYear) : '',
-    })
-  }, [garage.sample, v.vin, v.year, v.make, v.model, v.engine, v.miles, v.milesPerYear])
+    setF(fieldsFrom(garage))
+  }, [garage])
+  useEffect(() => () => holdLocalCar(false), [])
   const vinOk = /^[A-HJ-NPR-Z0-9]{17}$/i.test(f.vin.trim())
 
   const lookup = async () => {
@@ -73,7 +72,8 @@ function CarForm({ garage, today, update }: PageProps) {
       milesPerYear: Number(f.perYear) || undefined,
       original: blank ? [] : v.original,
     }
-    const old: CarRecord[] = !blank && changedMiles && v.milesDate !== today ? [{ id: newId(), kind: 'odometer', date: v.milesDate, miles: v.miles, text: 'Odometer reading', jobs: [] }] : []
+    const placeholder = needsSetup(garage) || (v.miles === 0 && v.milesDate === '1970-01-01')
+    const old: CarRecord[] = !blank && !placeholder && changedMiles && v.milesDate !== today ? [{ id: newId(), kind: 'odometer', date: v.milesDate, miles: v.miles, text: 'Odometer reading', jobs: [] }] : []
     dirty.current = false
     update({ version: 1, sample: false, vehicle, records: blank ? [] : [...garage.records, ...old] }, 'Car saved on this computer.')
   }
@@ -386,8 +386,8 @@ export function HistoryPage(props: PageProps) {
   return (
     <>
       <div className="intro">
-        <h1>{garage.sample ? 'Add your car' : 'Car and history'}</h1>
-        <p className="lead">More records make a sharper forecast. Everything stays on this computer.</p>
+        <h1>{garage.sample || needsSetup(garage) ? 'Set up your car' : 'Car and history'}</h1>
+        <p className="lead">{needsSetup(garage) ? 'Fill in the year, make and model. Claude can fill them in for you.' : 'More records make a sharper forecast. Everything stays on this computer.'}</p>
       </div>
       <CarForm key={garage.sample ? 'sample' : 'mine'} {...props} />
       <div className="stack">
