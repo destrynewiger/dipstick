@@ -181,6 +181,21 @@ describe('quotes', () => {
     expect(parseQuote('Replace water pump $1,150.00\nLabor $630.00', jobs).items).toHaveLength(1)
     expect(parseQuote('Replace water pump $1,150.00\nLabor $630.00', jobs).items[0]!.amount).toBe(1780)
   })
+  it('keeps parts and labor with the job they sit under', () => {
+    const text = 'Water pump replacement\nParts 890.00\nLabor 600.00\nThermostat replacement\nParts 120.00\nLabor 250.00\nTotal 1860.00'
+    const q = parseQuote(text, jobs)
+    expect(q.items.map((i) => i.amount)).toEqual([1490, 370])
+    expect(q.items.some((i) => i.shared)).toBe(false)
+    const r = check(text, garage({ records: [] }))
+    expect(r.items.map((i) => [i.amount, i.verdict])).toEqual([[1490, 'above'], [370, 'fair']])
+  })
+  it('does not add itemized lines again when the heading already has the total', () => {
+    const text = 'Water pump $1,490.00\nParts 890.00\nLabor 600.00\nThermostat $370.00\nParts 120.00\nLabor 250.00\nTotal 1860.00'
+    const q = parseQuote(text, jobs)
+    expect(q.items.map((i) => i.amount)).toEqual([1490, 370])
+    expect(q.items.some((i) => i.shared)).toBe(false)
+    expect(check(text, garage({ records: [] })).items.map((i) => [i.amount, i.verdict])).toEqual([[1490, 'above'], [370, 'fair']])
+  })
   it('flags price, upsell, overlap and the missing repair', () => {
     const r = check(sampleQuote)
     expect(r.items[0]!.verdict).toBe('far-above')

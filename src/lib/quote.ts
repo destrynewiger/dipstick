@@ -71,7 +71,7 @@ export function parseQuote(raw: string, jobs: Map<string, Job>): ParsedQuote {
     const isSub = /^\W*(parts?|labou?r)\b/i.test(line)
     const samePart = hits.length > 0 && previous !== undefined && hits.every((h) => previous.jobs.includes(h)) && /\b(parts?|labou?r)\b/i.test(line)
     if (isSub && !hits.length) {
-      const above = jobsAbove(q.items)
+      const above = jobsAbove(q.items, subs)
       // One job above: the line belongs to that job, as before.
       if (above.length <= 1 && previous) {
         subs.set(previous, (subs.get(previous) ?? 0) + (amount ?? 0))
@@ -101,12 +101,12 @@ export function parseQuote(raw: string, jobs: Map<string, Job>): ParsedQuote {
   return q
 }
 
-/** Jobs named since the previous shared line, so a later labor line stays with its own group. */
-function jobsAbove(items: QuoteItem[]): string[] {
+/** Jobs that could still share a line. A job that already has its own parts or labor does not. */
+function jobsAbove(items: QuoteItem[], subs: Map<QuoteItem, number>): string[] {
   const ids: string[] = []
   for (let i = items.length - 1; i >= 0; i--) {
     const item = items[i]!
-    if (item.shared) break
+    if (item.shared || subs.has(item)) break
     for (const id of item.jobs) if (!ids.includes(id)) ids.unshift(id)
   }
   return ids
