@@ -12,7 +12,8 @@ export function findCodes(text: string): string[] {
     if (!/^[PBCU][0-9OQDILSA-F]{4}$/.test(token)) continue
     const digits = token.slice(1).replace(/[OQ]/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5')
     const fixed = token[0]! + digits
-    if (/^[PBCU][0-3][0-9A-F]{3}$/.test(fixed) && (token.match(/\d/g)?.length ?? 0) >= 2) found.add(fixed)
+    // One real digit is enough for a scanner misread such as PO3OO. A word with no digit is not a code.
+    if (/^[PBCU][0-3][0-9A-F]{3}$/.test(fixed) && (token.match(/\d/g)?.length ?? 0) >= 1) found.add(fixed)
   }
   return [...found]
 }
