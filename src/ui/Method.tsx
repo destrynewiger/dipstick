@@ -26,7 +26,7 @@ export function MethodPage({ garage }: PageProps) {
       </p>
       <h2>Your data</h2>
       <p>
-        Records, photos and quotes stay in this browser. The one exception is the VIN and recall lookups. They contact NHTSA, the US road safety agency, and only when you press the button.
+        Records, photos and quotes stay on this computer. The one exception is the VIN and recall lookups. They contact NHTSA, the US road safety agency, and only when you press the button.
       </p>
       <h2>Sources</h2>
       <p>Engine data packs: {packs.map((p) => p.name).join('; ')}.</p>
