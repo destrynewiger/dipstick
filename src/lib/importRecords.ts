@@ -143,6 +143,8 @@ export function importText(raw: string, jobs: Map<string, Job>): ImportResult {
   for (const line of lines) {
     const d = findDate(line)
     const current = groups[groups.length - 1]
+    // A report header date is when the report was printed, not a visit.
+    if (d && /\b(report run date|report date|date of (this )?report)\b/i.test(line)) continue
     if (d) groups.push({ iso: d.iso, text: line.replace(d.raw, ' ') })
     else if (current) current.text += `\n${line}`
     else skipped++
