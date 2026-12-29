@@ -93,6 +93,7 @@ export function QuotePage({ garage, today }: PageProps) {
                     </div>
                     <p className="num">
                       {item.amount !== undefined && <>Quoted {usd(item.amount)}. </>}
+                      {item.combined !== undefined && <>Together with the jobs above, {usd(item.combined)}. </>}
                       {item.range && <>Usual {range(...item.range)}.</>}
                     </p>
                     {item.flags.map((f) => (

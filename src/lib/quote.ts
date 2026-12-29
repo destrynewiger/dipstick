@@ -14,6 +14,8 @@ export interface QuoteItem {
   amount?: number
   hours?: number
   upsell?: string
+  /** A parts or labor line that could belong to more than one job above it. */
+  shared?: boolean
 }
 
 export interface ParsedQuote {
@@ -68,7 +70,22 @@ export function parseQuote(raw: string, jobs: Map<string, Job>): ParsedQuote {
     const previous = q.items.at(-1)
     const isSub = /^\W*(parts?|labou?r)\b/i.test(line)
     const samePart = hits.length > 0 && previous !== undefined && hits.every((h) => previous.jobs.includes(h)) && /\b(parts?|labou?r)\b/i.test(line)
-    if (previous && ((isSub && !hits.length) || samePart)) {
+    if (isSub && !hits.length) {
+      const above = jobsAbove(q.items)
+      // One job above: the line belongs to that job, as before.
+      if (above.length <= 1 && previous) {
+        subs.set(previous, (subs.get(previous) ?? 0) + (amount ?? 0))
+        previous.hours ??= hours
+        continue
+      }
+      if (above.length > 1) {
+        // Keep the hourly rate in the label. The usual strip drops every dollar amount, including the rate.
+        const label = line.replace(/\s*\$\s*[\d,]+(?:\.\d{1,2})?\s*$/, '').trim() || strip(line) || line
+        q.items.push({ label, jobs: above, amount, hours, shared: true })
+        continue
+      }
+    }
+    if (previous && samePart) {
       subs.set(previous, (subs.get(previous) ?? 0) + (amount ?? 0))
       previous.hours ??= hours
       continue
@@ -82,6 +99,17 @@ export function parseQuote(raw: string, jobs: Map<string, Job>): ParsedQuote {
     if (!headingIsTotal) item.amount = (item.amount ?? 0) + sum
   }
   return q
+}
+
+/** Jobs named since the previous shared line, so a later labor line stays with its own group. */
+function jobsAbove(items: QuoteItem[]): string[] {
+  const ids: string[] = []
+  for (let i = items.length - 1; i >= 0; i--) {
+    const item = items[i]!
+    if (item.shared) break
+    for (const id of item.jobs) if (!ids.includes(id)) ids.unshift(id)
+  }
+  return ids
 }
 
 export function fairRange(job: Job, area: Area, dealer: boolean): [number, number] {
@@ -105,6 +133,8 @@ export interface CheckedItem extends QuoteItem {
   verdict: Verdict
   over: number
   flags: Flag[]
+  /** Jobs above plus the shared lines, when this line is shared labor or parts. */
+  combined?: number
 }
 
 export interface QuoteReport {
@@ -134,6 +164,57 @@ const OVERLAPS: { jobs: string[]; why: string }[] = [
 const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
 const list = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
 
+/** Price the jobs and the shared lines as one total, so no single job is accused for labor that may belong elsewhere. */
+function judgeShared(items: CheckedItem[], jobs: Map<string, Job>, area: Area, dealer: boolean) {
+  for (let i = 0; i < items.length; i++) {
+    if (!items[i]!.shared) continue
+    const shared: number[] = []
+    while (items[i]?.shared) shared.push(i++)
+    i--
+    const members: number[] = []
+    for (let j = shared[0]! - 1; j >= 0 && !items[j]!.shared; j--) if (items[j]!.jobs.length) members.unshift(j)
+    const group = [...members, ...shared].map((n) => items[n]!)
+    const ids = [...new Set(group.flatMap((item) => item.jobs))]
+    const matched = ids.flatMap((id) => jobs.get(id) ?? [])
+    const range = matched.map((job) => fairRange(job, area, dealer)).reduce<[number, number]>((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0])
+    const combined = group.reduce((sum, item) => sum + (item.amount ?? 0), 0)
+    const verdict = judge(combined, range)
+    const over = Math.max(0, combined - range[1])
+    for (const n of members) {
+      const item = items[n]!
+      item.flags = item.flags.filter((f) => !f.text.includes('above the top') && !f.text.startsWith('Well below') && !f.text.includes('hours billed'))
+      item.verdict = 'unknown'
+      item.over = 0
+      item.range = undefined
+      item.flags.push({ level: 'note', text: 'Judged together with the shared labor.' })
+    }
+    const lead = items[shared[0]!]!
+    lead.range = range
+    lead.verdict = verdict
+    lead.over = over
+    lead.combined = combined
+    lead.flags = lead.flags.filter((f) => f.level === 'note')
+    if (over > 0)
+      lead.flags.push({
+        level: 'ask',
+        text: `${usd(over)} above the top of the usual range for these jobs together.`,
+        question: 'Can you split this labor across the jobs, with hours and the hourly rate for each?',
+      })
+    if (verdict === 'below')
+      lead.flags.push({ level: 'note', text: 'Well below the usual range for these jobs together. Check that parts, fluid and tax are included.', question: 'Does this price include parts, fluids and warranty?' })
+    const hours = shared.map((n) => items[n]!.hours).find((h) => h !== undefined)
+    const bookHours = matched.reduce((h, job) => h + job.price.hours, 0)
+    if (hours && hours > bookHours * 1.5 && hours - bookHours >= 1)
+      lead.flags.push({ level: 'ask', text: `${hours} hours billed. ${bookHours.toFixed(1)} is typical for these jobs together.`, question: 'What book time are you using for this labor?' })
+    for (const n of shared.slice(1)) {
+      const extra = items[n]!
+      extra.verdict = 'unknown'
+      extra.over = 0
+      extra.range = undefined
+    }
+  }
+}
+
 export function checkQuote(q: ParsedQuote, g: Garage, today: string, area: Area, dealer: boolean): QuoteReport {
   const jobs = jobsFor(g.vehicle)
   const outlooks = new Map(forecast(g, today).outlooks.map((o) => [o.job.id, o]))
@@ -149,6 +230,10 @@ export function checkQuote(q: ParsedQuote, g: Garage, today: string, area: Area,
       return { ...item, verdict: 'unknown', over: 0, flags }
     }
     const matched = item.jobs.flatMap((id) => jobs.get(id) ?? [])
+    if (item.shared) {
+      flags.push({ level: 'note', text: 'This line could belong to more than one job above it, so it is judged with those jobs.' })
+      return { ...item, verdict: 'unknown', over: 0, flags }
+    }
     if (!matched.length) {
       flags.push({ level: 'ask', text: 'This line does not name a job we can price.', question: `What exactly is included in "${item.label}"?` })
       return { ...item, verdict: 'unknown', over: 0, flags }
@@ -182,6 +267,8 @@ export function checkQuote(q: ParsedQuote, g: Garage, today: string, area: Area,
     }
     return { ...item, range, verdict, over, flags }
   })
+
+  judgeShared(items, jobs, area, dealer)
 
   const flags: Flag[] = []
   const sum = items.reduce((s, i) => s + (i.amount ?? 0), 0) + q.tax + q.fees - q.discount

@@ -117,6 +117,11 @@ Mar 4, 2021 71,020 miles Oil and filter changed, battery tested, recommended fro
   it('credits parts listed before the verb', () => {
     expect(importText('2020-01-02 Water pump, thermostat and serpentine belt replaced', jobs).records[0]!.jobs.sort()).toEqual(['serpentine-belt', 'thermostat', 'water-pump'])
   })
+  it('skips a report header date', () => {
+    const r = importText('CARFAX Vehicle History Report\nReport run date: 12/29/2026\n05/12/2019 62,331 mi Water pump replaced', jobs)
+    expect(r.records).toHaveLength(1)
+    expect(r.records[0]).toMatchObject({ date: '2019-05-12', jobs: ['water-pump'] })
+  })
 })
 
 describe('plain descriptions', () => {
@@ -138,6 +143,10 @@ describe('codes', () => {
     expect(findCodes('Pending: p0420, PO3O2 and 2E82')).toEqual(['P0420', 'P0302', '2E82'])
     expect(findCodes('BRAKE PADS COLD BLADE CABLE')).toEqual([])
   })
+  it('reads PO3OO as P0300 and ignores ordinary words', () => {
+    expect(findCodes('PO3OO')).toEqual(['P0300'])
+    expect(findCodes('COILS CODES BOOST POOLS CLASS')).toEqual([])
+  })
   it('describes codes it has no entry for without guessing', () => {
     expect(explainCode('P0399')).toMatchObject({ known: false, area: 'ignition or misfire', makerSpecific: false })
     expect(explainCode('P1234')).toMatchObject({ known: false, makerSpecific: true })
@@ -154,6 +163,23 @@ describe('quotes', () => {
   })
   it('does not count a heading price twice', () => {
     expect(parseQuote('Alternator $500\nParts $300\nLabor $200', jobs).items[0]!.amount).toBe(500)
+  })
+  it('judges shared labor with the jobs above it, not the last job alone', () => {
+    const text = 'Replace water pump $1,150.00\nCoolant flange parts $95.00\nLabor 3.0 hrs @ $210/hr $630.00'
+    const q = parseQuote(text, jobs)
+    expect(q.items.find((i) => i.jobs.includes('coolant-flange') && !i.shared)?.amount).toBe(95)
+    const shared = q.items.find((i) => i.shared)
+    expect(shared).toMatchObject({ amount: 630, hours: 3 })
+    expect(shared?.jobs.slice().sort()).toEqual(['coolant-flange', 'water-pump'])
+    const r = check(text, garage({ records: [] }))
+    const flange = r.items.find((i) => i.label === 'Coolant flange parts')!
+    expect(flange.verdict).not.toBe('far-above')
+    expect(flange.flags.map((f) => f.text).join(' ')).not.toMatch(/above the top/)
+    const line = r.items.find((i) => i.shared)!
+    expect(line.combined).toBe(1875)
+    expect(line.verdict).toBe('fair')
+    expect(parseQuote('Replace water pump $1,150.00\nLabor $630.00', jobs).items).toHaveLength(1)
+    expect(parseQuote('Replace water pump $1,150.00\nLabor $630.00', jobs).items[0]!.amount).toBe(1780)
   })
   it('flags price, upsell, overlap and the missing repair', () => {
     const r = check(sampleQuote)
