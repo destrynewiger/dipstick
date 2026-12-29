@@ -1,0 +1,6 @@
+[
+  {"id": "injector-cleaning", "name": "Fuel injector or fuel system cleaning", "match": ["(fuel )?(injector|injection|system|induction)s? (clean|flush|service)", "fuel system (clean|service)"], "text": "Not needed as routine work. GM tells its own dealers it does not support it as maintenance.", "sources": ["gm", "cartalk"]},
+  {"id": "engine-flush", "name": "Engine flush", "match": ["engine (oil )?flush", "motor flush", "crankcase flush"], "text": "Not in most owner's manuals. A normal oil change covers it.", "sources": ["cartalk"]},
+  {"id": "transmission-flush", "name": "Transmission flush", "match": ["trans(mission)? flush"], "text": "A drain and refill is the usual service. Ask where your manual lists a flush.", "sources": ["cartalk", "haynes"]},
+  {"id": "throttle-cleaning", "name": "Throttle body cleaning", "match": ["throttle( body)? (clean|service|flush)"], "text": "Only worth it with a rough idle or a throttle code.", "sources": ["cartalk", "haynes"]}
+]

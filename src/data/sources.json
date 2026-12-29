@@ -1,0 +1,107 @@
+{
+  "ari": {
+    "title": "ARI: prices from 556,458 US shop invoices, Nov 2025 to Oct 2026",
+    "url": "https://ari.app/2026/10/car-repair-costs/",
+    "retrieved": "2026-12-29"
+  },
+  "lugmark": {
+    "title": "Lugmark 2026 car repair price index",
+    "url": "https://getlugmark.com/car-repair-price-index",
+    "retrieved": "2026-12-29"
+  },
+  "aa1car": {
+    "title": "AA1Car: common car parts that need replacing",
+    "url": "https://www.aa1car.com/library/car_parts_replaced.htm",
+    "retrieved": "2026-12-29"
+  },
+  "empire": {
+    "title": "Empire Auto Protect: car part lifespan guide",
+    "url": "https://empireautoprotect.com/blog/2026/04/10/how-long-do-car-parts-really-last-a-2026-lifespan-guide/",
+    "retrieved": "2026-12-29"
+  },
+  "easyauto": {
+    "title": "Easy Auto SpareParts: understand lifespan",
+    "url": "https://www.easyautospareparts.com/copy-of-article-3-dip-car-owners-tips",
+    "retrieved": "2026-12-29"
+  },
+  "champion": {
+    "title": "Champion Auto Parts: parts most likely to need replacing",
+    "url": "https://www.championautoparts.com/Parts-Matter/driver-education-and-vehicle-safety/parts-most-likely-to-need-replacing.html",
+    "retrieved": "2026-12-29"
+  },
+  "topspeed": {
+    "title": "TopSpeed: average lifespan of 10 car parts",
+    "url": "https://www.topspeed.com/average-lifespan-car-parts/",
+    "retrieved": "2026-12-29"
+  },
+  "cartalk": {
+    "title": "Car Talk: service upsells to decline",
+    "url": "https://www.cartalk.com/car-owning/automotive-service-upsells-and-scams-to-decline",
+    "retrieved": "2026-12-29"
+  },
+  "haynes": {
+    "title": "Haynes: common auto repair upsells",
+    "url": "https://us.haynes.com/blogs/tips-tutorials/common-auto-repair-upsells-and-scams",
+    "retrieved": "2026-12-29"
+  },
+  "gm": {
+    "title": "GM service bulletin on fuel injector cleaning (NHTSA copy)",
+    "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11009532-0001.pdf",
+    "retrieved": "2026-12-29"
+  },
+  "ftc": {
+    "title": "FTC auto repair facts (AA1Car copy)",
+    "url": "https://www.aa1car.com/library/auto_repair_facts_ftc.htm",
+    "retrieved": "2026-12-29"
+  },
+  "rp-pump": {
+    "title": "RepairPal: BMW 328i water pump",
+    "url": "https://repairpal.com/estimator/bmw/328i/water-pump-replacement-cost",
+    "retrieved": "2026-12-29"
+  },
+  "rp-valve-cover": {
+    "title": "RepairPal: BMW 328i valve cover gasket",
+    "url": "https://repairpal.com/estimator/bmw/328i/valve-cover-gasket-replacement-cost",
+    "retrieved": "2026-12-29"
+  },
+  "rp-hose": {
+    "title": "RepairPal: BMW 328i radiator hose",
+    "url": "https://repairpal.com/estimator/bmw/328i/radiator-hose-replacement-cost",
+    "retrieved": "2026-12-29"
+  },
+  "bmwguide-pump": {
+    "title": "BMW Guidebook: water pump failure",
+    "url": "https://bmwguidebook.com/bmw-water-pump-failure-symptoms/",
+    "retrieved": "2026-12-29"
+  },
+  "bmwguide-oil": {
+    "title": "BMW Guidebook: 3 Series oil leaks",
+    "url": "https://bmwguidebook.com/bmw-3-series-oil-leak/",
+    "retrieved": "2026-12-29"
+  },
+  "bavauto": {
+    "title": "Bavarian Autosport: is the 328i reliable",
+    "url": "https://bavautoparts.com/blogs/builds/is-the-bmw-328i-reliable",
+    "retrieved": "2026-12-29"
+  },
+  "ecs": {
+    "title": "Turner Motorsport: N52 head outlet adapter",
+    "url": "https://www.turnermotorsport.com/p-556105-ecs-billet-thermostat-hose-adapter/",
+    "retrieved": "2026-12-29"
+  },
+  "bimmerworld": {
+    "title": "BimmerWorld: aluminum coolant flange",
+    "url": "https://www.bimmerworld.com/Cooling/Hoses/Aluminum-Coolant-Flange-N51-N52-N54-CHC0609.html",
+    "retrieved": "2026-12-29"
+  },
+  "fcp-hose": {
+    "title": "FCP Euro: coolant hose 11537545890",
+    "url": "https://www.fcpeuro.com/products/bmw-cooling-hose-to-thermostat-11537545890",
+    "retrieved": "2026-12-29"
+  },
+  "rp-purge": {
+    "title": "RepairPal: purge valve replacement",
+    "url": "https://repairpal.com/estimator/purge-valve-replacement-cost",
+    "retrieved": "2026-12-29"
+  }
+}
