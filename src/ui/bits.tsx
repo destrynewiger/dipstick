@@ -2,9 +2,10 @@ import { useId, useState } from 'react'
 import { sources } from '../lib/data'
 import { readFile } from '../lib/ocr'
 
-export const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
+const finite = (n: number) => (Number.isFinite(n) ? n : 0)
+export const usd = (n: number) => `$${Math.round(finite(n)).toLocaleString('en-US')}`
 export const range = (low: number, high: number) => `${usd(low)} to ${usd(high)}`
-export const miles = (n: number) => `${Math.round(n).toLocaleString('en-US')} mi`
+export const miles = (n: number) => `${Math.round(finite(n)).toLocaleString('en-US')} mi`
 
 export function SourceLinks({ ids }: { ids: string[] }) {
   return (

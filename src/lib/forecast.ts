@@ -29,7 +29,7 @@ export interface Odometer {
 
 export function odometer(g: Garage, today: string): Odometer {
   const v = g.vehicle
-  const inService = `${v.year - 1}-10-01`
+  const inService = `${Math.max(v.year, 1950) - 1}-10-01`
   const readings = g.records
     .filter((r) => r.miles !== undefined)
     .map((r) => ({ day: toDay(r.date), miles: r.miles as number }))

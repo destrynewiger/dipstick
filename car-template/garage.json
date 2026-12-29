@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "sample": false,
+  "vehicle": {
+    "year": 0,
+    "make": "",
+    "model": "",
+    "engine": "",
+    "vin": "",
+    "miles": 0,
+    "milesDate": "1970-01-01",
+    "original": []
+  },
+  "records": []
+}

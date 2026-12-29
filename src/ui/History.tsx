@@ -1,38 +1,57 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { codes, jobsFor } from '../lib/data'
 import { findCodes } from '../lib/codes'
 import { niceDate } from '../lib/dates'
+import { holdLocalCar } from '../lib/localCar'
 import { importText, newId, recordKey, type ImportResult } from '../lib/importRecords'
 import { matchJobs } from '../lib/match'
 import { decodeVin, findRecalls, type Recall } from '../lib/nhtsa'
 import { sampleGarage } from '../lib/sample'
-import { readGarage } from '../lib/store'
+import { needsSetup, readGarage } from '../lib/store'
 import type { CarRecord, Garage, RecordKind, Vehicle } from '../lib/types'
 import type { PageProps } from './App'
 import { FileRead, miles, usd } from './bits'
 
 const KINDS: Record<RecordKind, string> = { service: 'Work done', fault: 'Problem', accident: 'Accident', odometer: 'Odometer' }
 
-function CarForm({ garage, today, update }: PageProps) {
+function fieldsFrom(garage: Garage) {
   const v = garage.vehicle
   const blank = garage.sample
-  const [f, setF] = useState({
+  return {
     vin: blank ? '' : v.vin,
-    year: blank ? '' : String(v.year),
+    year: blank || v.year < 1950 ? '' : String(v.year),
     make: blank ? '' : v.make,
     model: blank ? '' : v.model,
     engine: blank ? '' : v.engine,
     miles: blank ? '' : String(v.miles),
     perYear: blank || !v.milesPerYear ? '' : String(v.milesPerYear),
-  })
+  }
+}
+
+export function CarForm({ garage, today, update }: PageProps) {
+  const v = garage.vehicle
+  const blank = garage.sample
+  const [f, setF] = useState(() => fieldsFrom(garage))
   const [vinState, setVinState] = useState('')
-  const set = (key: keyof typeof f) => (e: { target: { value: string } }) => setF((prev) => ({ ...prev, [key]: e.target.value }))
+  const dirty = useRef(false)
+  const set = (key: keyof typeof f) => (e: { target: { value: string } }) => {
+    dirty.current = true
+    holdLocalCar(true)
+    setF((prev) => ({ ...prev, [key]: e.target.value }))
+  }
+  useEffect(() => {
+    if (dirty.current || garage.sample) return
+    setF(fieldsFrom(garage))
+  }, [garage])
+  useEffect(() => () => holdLocalCar(false), [])
   const vinOk = /^[A-HJ-NPR-Z0-9]{17}$/i.test(f.vin.trim())
 
   const lookup = async () => {
     setVinState('Asking NHTSA…')
     try {
       const d = await decodeVin(f.vin.trim().toUpperCase())
+      dirty.current = true
+      holdLocalCar(true)
       setF((prev) => ({ ...prev, year: String(d.year), make: d.make, model: d.model, engine: d.engine }))
       setVinState(`Found ${d.year} ${d.make} ${d.model}.`)
     } catch (e) {
@@ -53,8 +72,10 @@ function CarForm({ garage, today, update }: PageProps) {
       milesPerYear: Number(f.perYear) || undefined,
       original: blank ? [] : v.original,
     }
-    const old: CarRecord[] = !blank && changedMiles && v.milesDate !== today ? [{ id: newId(), kind: 'odometer', date: v.milesDate, miles: v.miles, text: 'Odometer reading', jobs: [] }] : []
-    update({ version: 1, sample: false, vehicle, records: blank ? [] : [...garage.records, ...old] }, 'Car saved in this browser.')
+    const placeholder = needsSetup(garage) || (v.miles === 0 && v.milesDate === '1970-01-01')
+    const old: CarRecord[] = !blank && !placeholder && changedMiles && v.milesDate !== today ? [{ id: newId(), kind: 'odometer', date: v.milesDate, miles: v.miles, text: 'Odometer reading', jobs: [] }] : []
+    dirty.current = false
+    update({ version: 1, sample: false, vehicle, records: blank ? [] : [...garage.records, ...old] }, 'Car saved on this computer.')
   }
 
   return (
@@ -335,7 +356,7 @@ function Backup({ garage, update }: PageProps) {
   return (
     <section>
       <h2>Your file</h2>
-      <p className="hint">Records live only in this browser. Save a file to keep a copy or move to another device.</p>
+      <p className="hint">Records stay on this computer. Save a file to keep a copy or move to another device.</p>
       <div className="actions">
         {!garage.sample && (
           <button type="button" className="btn" onClick={save}>
@@ -344,7 +365,7 @@ function Backup({ garage, update }: PageProps) {
         )}
         <FileRead label="Open a file" accept="application/json,.json" onText={load} />
         {!garage.sample && (
-          <button type="button" className="btn" onClick={() => update(sampleGarage, 'Your car was erased from this browser.')}>
+          <button type="button" className="btn" onClick={() => update(sampleGarage, 'Your car was erased from this computer.')}>
             Erase my car
           </button>
         )}
@@ -365,8 +386,8 @@ export function HistoryPage(props: PageProps) {
   return (
     <>
       <div className="intro">
-        <h1>{garage.sample ? 'Add your car' : 'Car and history'}</h1>
-        <p className="lead">More records make a sharper forecast. Everything stays in this browser.</p>
+        <h1>{garage.sample || needsSetup(garage) ? 'Set up your car' : 'Car and history'}</h1>
+        <p className="lead">{needsSetup(garage) ? 'Fill in the year, make and model. Claude can fill them in for you.' : 'More records make a sharper forecast. Everything stays on this computer.'}</p>
       </div>
       <CarForm key={garage.sample ? 'sample' : 'mine'} {...props} />
       <div className="stack">

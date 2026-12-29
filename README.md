@@ -1,39 +1,64 @@
 # Dipstick
 
-Give it your car's history. It shows what is likely to fail next, when, and what the repair should cost. It also explains fault codes and checks a mechanic's quote.
+Dipstick keeps one car's history in a folder on your computer. You can open that folder in Claude and ask about the car. The app shows what is likely to fail next, explains a fault code, and checks a shop quote.
 
 ![Forecast screen with a numbered plan of the car beside a list of parts](docs/forecast.png)
 
-## What it does
+## Quick start
 
-- **Forecast.** Drag a slider up to five years ahead. Parts on the car and in the list darken as their chance of failure rises.
-- **History.** Paste a Carfax report, invoice, spreadsheet or notes, or read a PDF or photo. You check what it found before it is saved.
-- **Codes.** Type a fault code or photograph the scanner. You get the likely causes, what to check first and the usual cost.
-- **Quote.** Paste what the shop wrote or said. It compares prices, and flags upsells, repeat work, shared labor, bad arithmetic and jobs that do not fit your open codes. Then it writes the questions to ask.
-
-Records, photos and quotes stay in your browser. There is no server and no account. VIN and recall lookups contact NHTSA, and only when you press the button.
-
-## Run it
-
-Needs Node 22 or later.
+1. Download this project and unzip it.
+2. Install Node.js 22 or later from [nodejs.org](https://nodejs.org).
+3. Open a terminal in the project folder and run these two commands:
 
 ```sh
 npm install
-npm run dev
+npm run new-car
 ```
 
-`npm test` runs the tests. `npm run build` writes a static site to `dist`, which any static host can serve.
+4. Open the same folder in Claude.
+5. Ask Claude one of these:
+
+- Set up my car. It is a 2014 Honda Civic with 86,000 miles.
+- I put an invoice in my-car/records. Add it to the history.
+- What does the owner's manual say about engine oil, and on which page?
+- The scanner shows P0420. What should I check first?
+- What is due next on my car?
+
+To use the screens, run `npm run dev` and open the address it prints. A new car file has no year, make or model yet, so the app shows Set up your car. Fill in the History form, or ask Claude to fill it in. Saving writes `my-car/garage.json`.
+
+Put the owner's manual PDF in `my-car/manual`, then run `npm run manual`. That turns the PDF into page files Claude can search. Do not share or commit the manual. Manuals are copyrighted. If the PDF is a scan with no readable text, the command warns you and Claude should say the manual could not be read.
+
+`npm run check-car` tells you if `my-car/garage.json` is incomplete.
+
+## What stays on this computer
+
+`my-car/` holds the car file, the manual, invoices, photos, quotes and notes. Git ignores that folder. The app does not upload it.
+
+When you ask Claude about those files, Claude reads that content in order to answer. The manual, the history and general knowledge are separate sources. If a scanned manual could not be read, the answer should say that. If a readable manual or the history does not cover a question, the answer should say so.
+
+A hosted copy of the app has no access to `my-car/`. It keeps the car in the browser only.
+
+The sample car that appears before you add your own is invented.
+
+## What the app does
+
+- **Forecast.** A slider up to five years ahead. Parts darken as their chance of failure rises.
+- **History.** Paste a report, invoice or notes, or read a PDF or photo. You check what it found before it is saved.
+- **Codes.** Type a fault code or photograph the scanner.
+- **Quote.** Paste what the shop wrote. The check compares prices and writes questions to ask.
+
+VIN and recall lookups contact NHTSA, and only when you press the button.
 
 ## Limits
 
-- The forecast gives odds from published lifespans. It is not a diagnosis, and it has not been tested against real failure data.
+- The forecast gives odds from published lifespans. It is not a diagnosis.
 - Prices are US ranges in dollars, before tax.
-- Only one engine has its own data pack so far: the BMW N52 and N51 inline six. Other cars use averages across all cars.
-- Most fault code entries come from general repair knowledge and have not been reviewed by a mechanic.
-- It reads codes from photos. It cannot diagnose a photo of a broken part.
+- Only the BMW N52 and N51 inline six has its own data pack. Other cars use averages across all cars.
+- Most fault code entries have not been reviewed by a mechanic.
+- The app reads codes from photos. It does not diagnose a photo of a broken part.
 - It holds one car at a time.
 
-The Method page in the app explains the math and lists every source.
+The Method page explains the math and lists every source.
 
 ## Contribute
 
